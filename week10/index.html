@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Experiment 10 - AI Model Comparison</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #2457a7;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        pre {
+            background: #f1f3f5;
+            padding: 15px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Experiment 10</h1>
+    <h3>BERT vs DistilGPT-2 vs Flan-T5</h3>
+
+    <label>BERT sentence (include [MASK]):</label>
+    <input id="bert"
+    value="The data structure that uses LIFO order is a [MASK].">
+
+    <label>Question or sentence:</label>
+    <input id="question"
+    value="Which data structure uses LIFO order?">
+
+    <label>Optional context:</label>
+    <textarea id="context"
+    placeholder="Enter optional context"></textarea>
+
+    <button onclick="compare()">Compare Models</button>
+    <button onclick="golden()">Run Golden Test</button>
+
+    <h3>Results</h3>
+    <pre id="result">Results will appear here.</pre>
+
+</div>
+
+<script>
+async function compare() {
+    const data = {
+        bert_text: document.getElementById("bert").value,
+        text: document.getElementById("question").value,
+        context: document.getElementById("context").value
+    };
+
+    document.getElementById("result").textContent = "Loading...";
+
+    try {
+        const response = await fetch("/compare", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        document.getElementById("result").textContent =
+            JSON.stringify(result, null, 2);
+
+    } catch (error) {
+        document.getElementById("result").textContent =
+            error.toString();
+    }
+}
+
+async function golden() {
+    document.getElementById("result").textContent =
+        "Running tests...";
+
+    try {
+        const response = await fetch("/golden");
+        const result = await response.json();
+
+        document.getElementById("result").textContent =
+            JSON.stringify(result, null, 2);
+
+    } catch (error) {
+        document.getElementById("result").textContent =
+            error.toString();
+    }
+}
+</script>
+
+</body>
+</html>
